@@ -25,7 +25,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force proj | Out-Null
-          Expand-Archive -Path app.zip -DestinationPath proj -Force
+          Write-Output ("Taille de app.zip : " + (Get-Item app.zip).Length + " octets")
+          tar -xf app.zip -C proj
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "tar a échoué, essai avec 7z"
+            7z x app.zip -oproj -y
+            if ($LASTEXITCODE -ne 0) { Write-Output "Error: app.zip illisible (envoi incomplet ?). Renvoyez app.zip sur GitHub."; exit 1 }
+          }
           if (-not (Test-Path proj/pubspec.yaml)) { Write-Output "Error: pubspec.yaml introuvable à la racine de app.zip"; exit 1 }
 
       - name: Installer Flutter
